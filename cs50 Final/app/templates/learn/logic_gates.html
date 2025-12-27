@@ -1,0 +1,143 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="text-center">
+    <h2>Interactive Learning</h2>
+    <div class="tabs">
+        <a href="{{ url_for('learn.binary') }}" class="tab-link">Binary</a>
+        <a href="{{ url_for('learn.logic_gates') }}" class="tab-link active">Logic Gates</a>
+        <a href="{{ url_for('learn.practice') }}" class="tab-link">Practice</a>
+    </div>
+</div>
+
+<div style="margin-bottom: 2rem; text-align: center;">
+    <h3>Inputs</h3>
+    <div style="display: flex; justify-content: center; gap: 4rem;">
+        <div id="switch-a-container" class="switch-container">
+            <div class="switch"></div>
+            <div class="switch-label">Input A: <span class="switch-value">0</span></div>
+        </div>
+        <div id="switch-b-container" class="switch-container">
+            <div class="switch"></div>
+            <div class="switch-label">Input B: <span class="switch-value">0</span></div>
+        </div>
+    </div>
+</div>
+
+<div class="grid-4">
+    <!-- AND Gate -->
+    <div class="card gate-card">
+        <h4>AND</h4>
+        <div id="gate-and" class="gate-visual">AND</div>
+        <p style="font-size: 0.9rem;">ON only if <strong>both</strong> A and B are ON.</p>
+        <div class="gate-output">Output: <span id="out-and">0</span></div>
+    </div>
+
+    <!-- OR Gate -->
+    <div class="card gate-card">
+        <h4>OR</h4>
+        <div id="gate-or" class="gate-visual">OR</div>
+        <p style="font-size: 0.9rem;">ON if <strong>at least one</strong> input is ON.</p>
+        <div class="gate-output">Output: <span id="out-or">0</span></div>
+    </div>
+
+    <!-- XOR Gate -->
+    <div class="card gate-card">
+        <h4>XOR</h4>
+        <div id="gate-xor" class="gate-visual">XOR</div>
+        <p style="font-size: 0.9rem;">ON if inputs are <strong>different</strong>.</p>
+        <div class="gate-output">Output: <span id="out-xor">0</span></div>
+    </div>
+
+    <!-- NOT Gate -->
+    <div class="card gate-card">
+        <h4>NOT A</h4>
+        <div id="gate-not" class="gate-visual">NOT</div>
+        <p style="font-size: 0.9rem;">Inverts Input A (ignores B).</p>
+        <div class="gate-output">Output: <span id="out-not">1</span></div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <h3>Truth Table</h3>
+    <table style="width: 100%; text-align: center; border-collapse: collapse;">
+        <thead>
+            <tr style="border-bottom: 2px solid #eee;">
+                <th>A</th>
+                <th>B</th>
+                <th>AND</th>
+                <th>OR</th>
+                <th>XOR</th>
+            </tr>
+        </thead>
+        <tbody id="truth-table-body">
+            <!-- Populated by JS optional, or static. Let's keep it static for reading, dynamic highlight? -->
+            <tr>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+            </tr>
+            <tr>
+                <td>0</td>
+                <td>1</td>
+                <td>0</td>
+                <td>1</td>
+                <td>1</td>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>0</td>
+                <td>0</td>
+                <td>1</td>
+                <td>1</td>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>1</td>
+                <td>1</td>
+                <td>1</td>
+                <td>0</td>
+            </tr>
+        </tbody>
+    </table>
+    <p style="margin-top: 1rem; font-size: 0.8rem; color: #888;">* Tables show all possible combinations.</p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        let stateA = false;
+        let stateB = false;
+
+        function updateGates() {
+            // Logic
+            const valAnd = stateA && stateB;
+            const valOr = stateA || stateB;
+            const valXor = (stateA && !stateB) || (!stateA && stateB);
+            const valNot = !stateA;
+
+            // Update Visuals
+            updateGateVisual('gate-and', valAnd);
+            document.getElementById('out-and').textContent = valAnd ? '1' : '0';
+
+            updateGateVisual('gate-or', valOr);
+            document.getElementById('out-or').textContent = valOr ? '1' : '0';
+
+            updateGateVisual('gate-xor', valXor);
+            document.getElementById('out-xor').textContent = valXor ? '1' : '0';
+
+            updateGateVisual('gate-not', valNot);
+            document.getElementById('out-not').textContent = valNot ? '1' : '0';
+        }
+
+        new Switch('switch-a-container', false, (s) => { stateA = s; updateGates(); });
+        new Switch('switch-b-container', false, (s) => { stateB = s; updateGates(); });
+
+        // Initial update
+        updateGates();
+    });
+</script>
+{% endblock %}

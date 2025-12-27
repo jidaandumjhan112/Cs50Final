@@ -1,0 +1,82 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="text-center">
+    <h2>Knowledge Check</h2>
+    <p>Test your understanding of logic gates and binary.</p>
+</div>
+
+{% if result %}
+<div class="card text-center"
+    style="max-width: 600px; margin: 0 auto; border-top: 5px solid {% if score >= 80 %}var(--success-color){% else %}var(--primary-color){% endif %};">
+    <h3>Quiz Complete!</h3>
+    <h1
+        style="font-size: 4rem; color: {% if score >= 80 %}var(--success-color){% else %}var(--primary-color){% endif %}; margin: 2rem 0;">
+        {{ score }}%</h1>
+    <p>You answered {{ (score / 100 * total_questions)|int }} out of {{ total_questions }} correctly.</p>
+    <div style="margin-top: 2rem;">
+        <a href="{{ url_for('progress.index') }}" class="btn btn-secondary">View Progress</a>
+        <a href="{{ url_for('quiz.index') }}" class="btn btn-primary">Try Again</a>
+    </div>
+</div>
+{% else %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <form method="post" id="quiz-form">
+        <input type="hidden" name="time_taken" id="time_taken" value="0">
+
+        {% for q in questions %}
+        <div style="margin-bottom: 2rem;">
+            <p style="font-weight: bold; font-size: 1.1rem;">{{ loop.index }}. {{ q.question }}</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                {% for option in q.options %}
+                <label
+                    style="padding: 10px; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; transition: background 0.2s;">
+                    <input type="radio" name="q{{ q.id }}" value="{{ option }}" required>
+                    {{ option }}
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="text-center" style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary">Submit Quiz</button>
+        </div>
+    </form>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    {% if not result %}
+    document.addEventListener('DOMContentLoaded', () => {
+        const startTime = Date.now();
+        const form = document.getElementById('quiz-form');
+
+        form.addEventListener('submit', () => {
+            const endTime = Date.now();
+            const durationSeconds = Math.floor((endTime - startTime) / 1000);
+            document.getElementById('time_taken').value = durationSeconds;
+        });
+
+        // Add visual selection style to radio buttons
+        const labels = document.querySelectorAll('label');
+        labels.forEach(label => {
+            label.addEventListener('click', () => {
+                // Reset others in same group
+                const radio = label.querySelector('input');
+                const name = radio.name;
+                document.querySelectorAll(`input[name="${name}"]`).forEach(input => {
+                    input.parentElement.style.backgroundColor = 'transparent';
+                    input.parentElement.style.borderColor = '#ddd';
+                });
+                // Set active
+                label.style.backgroundColor = '#e8f0fe';
+                label.style.borderColor = 'var(--primary-color)';
+            });
+        });
+    });
+    {% endif %}
+</script>
+{% endblock %}

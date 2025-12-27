@@ -1,0 +1,122 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="text-center">
+    <h2>Interactive Learning</h2>
+    <div class="tabs">
+        <a href="{{ url_for('learn.binary') }}" class="tab-link active">Binary</a>
+        <a href="{{ url_for('learn.logic_gates') }}" class="tab-link">Logic Gates</a>
+        <a href="{{ url_for('learn.practice') }}" class="tab-link">Practice</a>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div>
+        <h2>Binary Basics</h2>
+        <p>Computers don't understand words or decimal numbers like we do. They only understand two states:</p>
+        <ul style="list-style-type: none; padding-left: 0;">
+            <li><strong>ON</strong> (1) - Current flowing</li>
+            <li><strong>OFF</strong> (0) - No current</li>
+        </ul>
+        <p>This is called <strong>Binary</strong>. A single 0 or 1 is a <strong>bit</strong>.</p>
+        <p>Try the switch on the right. Notice how the state changes between 0 and 1.</p>
+    </div>
+
+    <div class="card text-center"
+        style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+        <h3>Switch State</h3>
+        <div id="binary-switch-container" class="switch-container" style="transform: scale(1.5); margin: 2rem 0;">
+            <div class="switch"></div>
+            <div class="switch-label">Value: <span class="switch-value">0</span></div>
+        </div>
+        <p id="binary-explanation" style="font-weight: bold; color: #666;">Current: OFF (0)</p>
+    </div>
+</div>
+
+<hr style="margin: 3rem 0; border: 0; border-top: 1px solid #eee;">
+
+<div class="text-center" style="margin-bottom: 2rem;">
+    <h2>Counting in Binary</h2>
+    <p>How do we represent numbers bigger than 1? We use more bits!</p>
+    <p>Each position has a value: <strong>8, 4, 2, 1</strong>.</p>
+</div>
+
+<div class="card text-center">
+    <div style="display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;">
+        <!-- 8 Bit -->
+        <div class="switch-container" id="bit-8">
+            <div style="margin-bottom: 0.5rem; font-weight: bold; color: var(--primary-color);">8</div>
+            <div class="switch"></div>
+            <div class="switch-label"><span class="switch-value">0</span></div>
+        </div>
+        <!-- 4 Bit -->
+        <div class="switch-container" id="bit-4">
+            <div style="margin-bottom: 0.5rem; font-weight: bold; color: var(--primary-color);">4</div>
+            <div class="switch"></div>
+            <div class="switch-label"><span class="switch-value">0</span></div>
+        </div>
+        <!-- 2 Bit -->
+        <div class="switch-container" id="bit-2">
+            <div style="margin-bottom: 0.5rem; font-weight: bold; color: var(--primary-color);">2</div>
+            <div class="switch"></div>
+            <div class="switch-label"><span class="switch-value">0</span></div>
+        </div>
+        <!-- 1 Bit -->
+        <div class="switch-container" id="bit-1">
+            <div style="margin-bottom: 0.5rem; font-weight: bold; color: var(--primary-color);">1</div>
+            <div class="switch"></div>
+            <div class="switch-label"><span class="switch-value">0</span></div>
+        </div>
+    </div>
+
+    <div style="margin-top: 2rem; font-size: 1.5rem;">
+        <span id="calc-8" style="color: #ccc;">0</span> +
+        <span id="calc-4" style="color: #ccc;">0</span> +
+        <span id="calc-2" style="color: #ccc;">0</span> +
+        <span id="calc-1" style="color: #ccc;">0</span> =
+        <span id="total-decimal"
+            style="font-weight: bold; font-size: 3rem; color: var(--primary-color); margin-left: 1rem;">0</span>
+    </div>
+    <p style="color: #888; margin-top: 1rem;">Toggle switches to see how they add up!</p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Single Bit Demo
+        new Switch('binary-switch-container', false, (state) => {
+            const text = document.getElementById('binary-explanation');
+            text.textContent = state ? "Current: ON (1)" : "Current: OFF (0)";
+            text.style.color = state ? "var(--success-color)" : "#666";
+        });
+
+        // 4-Bit Counter Logic
+        let bits = { 8: false, 4: false, 2: false, 1: false };
+
+        function updateDecimal() {
+            let total = 0;
+
+            // Helper to update visual calc
+            function setCalc(val, active) {
+                const el = document.getElementById(`calc-${val}`);
+                el.textContent = active ? val : '0';
+                el.style.color = active ? '#333' : '#ccc';
+                if (active) total += val;
+            }
+
+            setCalc(8, bits[8]);
+            setCalc(4, bits[4]);
+            setCalc(2, bits[2]);
+            setCalc(1, bits[1]);
+
+            document.getElementById('total-decimal').textContent = total;
+        }
+
+        new Switch('bit-8', false, (s) => { bits[8] = s; updateDecimal(); });
+        new Switch('bit-4', false, (s) => { bits[4] = s; updateDecimal(); });
+        new Switch('bit-2', false, (s) => { bits[2] = s; updateDecimal(); });
+        new Switch('bit-1', false, (s) => { bits[1] = s; updateDecimal(); });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="text-center">
+    <h2>Your Progress</h2>
+    <p>Track your learning journey.</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="grid-4" style="margin-bottom: 3rem;">
+    <div class="card text-center" style="padding: 1.5rem;">
+        <h3 style="margin-bottom: 0.5rem; color: var(--primary-color);">{{ stats.total_quizzes }}</h3>
+        <small style="color: #666; font-weight: bold;">Quizzes Taken</small>
+    </div>
+    <div class="card text-center" style="padding: 1.5rem;">
+        <h3
+            style="margin-bottom: 0.5rem; color: {% if stats.avg_score and stats.avg_score >= 80 %}var(--success-color){% else %}var(--primary-color){% endif %};">
+            {{ "%.1f"|format(stats.avg_score) if stats.avg_score else 0 }}%
+        </h3>
+        <small style="color: #666; font-weight: bold;">Average Score</small>
+    </div>
+    <div class="card text-center" style="padding: 1.5rem;">
+        <h3 style="margin-bottom: 0.5rem; color: var(--success-color);">
+            {{ stats.best_score if stats.best_score else 0 }}%
+        </h3>
+        <small style="color: #666; font-weight: bold;">Best Score</small>
+    </div>
+    <div class="card text-center" style="padding: 1.5rem;">
+        <h3 style="margin-bottom: 0.5rem; color: var(--secondary-color);">
+            {{ "%.0f"|format(stats.avg_time) if stats.avg_time else 0 }}s
+        </h3>
+        <small style="color: #666; font-weight: bold;">Avg Time</small>
+    </div>
+</div>
+
+{% if stats.total_quizzes and stats.total_quizzes > 0 %}
+<div
+    style="background-color: #d4edda; color: #155724; padding: 1rem; border-radius: 8px; text-align: center; margin-bottom: 3rem;">
+    <strong>You're improving!</strong> Keep exploring the logic gates to boost your speed.
+</div>
+
+<div class="card">
+    <h3>Quiz History</h3>
+    <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+        <thead>
+            <tr style="text-align: left; border-bottom: 2px solid #eee;">
+                <th style="padding: 0.5rem;">Date</th>
+                <th style="padding: 0.5rem;">Score</th>
+                <th style="padding: 0.5rem;">Time Taken</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for attempt in history %}
+            <tr style="border-bottom: 1px solid #f8f9fa;">
+                <td style="padding: 0.75rem 0.5rem; color: #666;">{{ attempt.timestamp }}</td>
+                <td style="padding: 0.75rem 0.5rem;">
+                    <span
+                        style="font-weight: bold; color: {% if attempt.score >= 80 %}var(--success-color){% elif attempt.score >= 50 %}var(--primary-color){% else %}var(--secondary-color){% endif %};">
+                        {{ attempt.score }}%
+                    </span>
+                </td>
+                <td style="padding: 0.75rem 0.5rem;">{{ attempt.time_taken }}s</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="text-center" style="margin-top: 2rem;">
+    <a href="{{ url_for('quiz.index') }}" class="btn btn-primary">Take Another Quiz</a>
+</div>
+
+{% else %}
+<div class="text-center" style="padding: 4rem 0;">
+    <p style="color: #666;">You haven't taken any quizzes yet.</p>
+    <a href="{{ url_for('quiz.index') }}" class="btn btn-primary">Take Your First Quiz</a>
+</div>
+{% endif %}
+{% endblock %}

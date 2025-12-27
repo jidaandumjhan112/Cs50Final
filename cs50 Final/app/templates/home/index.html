@@ -1,0 +1,63 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<section style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4rem;">
+    <div style="flex: 1; padding-right: 2rem;">
+        <h1 style="font-size: 3rem; margin-bottom: 1.5rem;">From a simple switch<br>to a system</h1>
+        <p style="font-size: 1.2rem; color: #666; margin-bottom: 2rem;">
+            Discover how computers think using basic logic. An interactive journey from 0s and 1s to binary addition.
+        </p>
+        <div>
+            <a href="{{ url_for('learn.binary') }}" class="btn btn-primary" style="margin-right: 1rem;">Start
+                Learning</a>
+            <a href="{{ url_for('quiz.index') }}" class="btn btn-secondary">Take a Quiz</a>
+        </div>
+    </div>
+
+    <div style="flex: 1; display: flex; justify-content: center;">
+        <div class="card" style="width: 300px; text-align: center;">
+            <h3 style="color: #666; margin-bottom: 2rem;">Try the Switch</h3>
+            <div id="home-switch-container" class="switch-container">
+                <div id="home-switch" class="switch"></div>
+                <div class="switch-label">Value: <span id="home-switch-value" class="switch-value">0</span></div>
+            </div>
+            <p style="margin-top: 1rem; font-size: 0.9rem; color: #888;">Click to toggle ON/OFF</p>
+        </div>
+    </div>
+</section>
+
+<section>
+    <h2 class="text-center" style="margin-bottom: 2rem;">How you'll learn</h2>
+    <div class="grid-4" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="card">
+            <h3>1. Binary Basics</h3>
+            <p>Understand the fundamental language of computers: 0s and 1s. See how a simple switch represents data.</p>
+        </div>
+        <div class="card">
+            <h3>2. Logic Gates</h3>
+            <p>Combine switches to create logic. Learn how AND, OR, XOR, and NOT gates make decisions.</p>
+        </div>
+        <div class="card">
+            <h3>3. Build Up</h3>
+            <p>Connect logic gates to perform math. Create a "Half Adder" that can actually add numbers.</p>
+        </div>
+    </div>
+</section>
+
+<section class="text-center" style="margin-top: 4rem; padding: 3rem; background: #e9ecef; border-radius: 8px;">
+    <h2>Ready to understand how computers think?</h2>
+    <br>
+    <a href="{{ url_for('learn.binary') }}" class="btn btn-primary">Start the Journey</a>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Initialize the interactive switch on the home page
+        new Switch('home-switch-container', false, (state) => {
+            console.log('Home switch toggled:', state);
+        });
+    });
+</script>
+{% endblock %}
